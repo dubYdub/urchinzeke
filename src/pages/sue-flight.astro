@@ -28,10 +28,6 @@ const sections = [
       <filter id="fjord" color-interpolation-filters="sRGB">
         <feColorMatrix values="0 0 1 0 0  .32 0 .68 0 0  .78 .22 0 0 0  0 0 0 1 0"/>
       </filter>
-      <filter id="brush" x="-20%" y="-50%" width="140%" height="200%">
-        <feTurbulence type="fractalNoise" baseFrequency=".044 .33" numOctaves="3" seed="12" result="grain"/>
-        <feDisplacementMap in="SourceGraphic" in2="grain" scale="10" xChannelSelector="R" yChannelSelector="G"/>
-      </filter>
     </defs>
   </svg>
   <header><button id="home">Sue.</button> UX design / Stockholm <button id="work">Projects</button></header>
@@ -52,13 +48,13 @@ const sections = [
 
       <div id="slides" aria-live="polite">
         {projects.map(([name,type,art,alt],i)=>
-          <article hidden style={'--col:'+i*50+'%'}>
+          <article hidden>
             <div class="page">
               <h2><span>{i+1}.</span>{name}</h2>
               <button class="photo" aria-label={'Open '+name}>
                 <span class={`painting ${art}`} role="img" aria-label={alt}></span>
               </button>
-              <button class="primary open">Read project <span aria-hidden="true">↗</span></button>
+              <button class="primary open">Read project</button>
             </div>
             <div class="story">
               <small>{type}</small>
@@ -174,7 +170,7 @@ const sections = [
     svg{width:100%;height:62%;position:absolute;z-index:-1;fill:none;stroke:#535b3d;opacity:.34;pointer-events:none}
     body{background:#f4f3ec;color:#424733;font-family:"Avenir Next",Avenir,"Helvetica Neue",Arial,sans-serif}
     #cover:not([hidden]){display:grid;grid-template-columns:34% 1fr;gap:8%;align-items:center;width:min(890px,86vw)}
-    .portrait{width:100%;aspect-ratio:311/409;object-fit:cover;mix-blend-mode:multiply}
+    .portrait{width:100%;height:auto;mix-blend-mode:multiply;filter:brightness(1.7);mask-image:radial-gradient(ellipse 50% 50% at center,#000 58%,transparent 100%)}
     #cover p{margin:0 0 30px;max-width:390px;font-size:clamp(17px,1.6vw,22px);line-height:1.45}
     h1,h2{letter-spacing:-.07em;font-weight:500;line-height:1;margin:18px 0 24px;outline:none}
     h1{font-size:clamp(36px,6.6vw,78px)}
@@ -189,45 +185,27 @@ const sections = [
     main:has(#gallery:not([hidden],.reading)){overflow:clip;padding-block:0;min-height:calc(100dvh - 82px)}
     #gallery:not(.reading) .page{min-height:300px;height:min(60dvh,calc(100dvh - 190px))}
     .page{position:relative;margin:auto;width:min(56vw,40dvh,370px);height:60dvh;min-height:360px;isolation:isolate}
-    .page::before,.painting,#cover::before{content:"";position:absolute;background:url(/sue-watercolor.png) var(--col,0%) 100% / 300% 200%;mix-blend-mode:multiply;pointer-events:none}
-    .page::before{inset:0;opacity:.38;background-color:#eeece1;background-repeat:no-repeat;background-size:300% 200%;background-position:var(--col) 100%;background-blend-mode:multiply}
-    #cover::before{width:min(33vw,440px);aspect-ratio:1;right:0;bottom:0;opacity:.45;z-index:-1}
     h2{position:absolute;top:3%;left:-12%;margin:0;font:inherit;font-weight:600;letter-spacing:.22em;text-transform:uppercase;white-space:nowrap;pointer-events:none}
     h2 span{display:block;font-size:clamp(58px,10dvh,110px);font-weight:400;line-height:1;letter-spacing:-.08em;margin-bottom:12px}
     .photo{position:absolute;inset:28% -24% 4%;width:148%;padding:0;touch-action:pan-y;mix-blend-mode:multiply}
     .photo:hover:enabled{background:none}
     .page{isolation:auto}
-    .page::before{mask-image:radial-gradient(ellipse,#000 28%,transparent 71%);background-color:transparent}
-    .reading .page::before{display:none}
-    #cover::before{mask-image:radial-gradient(ellipse,#000 40%,transparent 71%)}
-    .page:has(.bank)::before{display:none}
-    body:has(#gallery:not([hidden]) article:not([hidden]) .bank){
-      color:#394755;
-      & main,&{background:#eeeae2}
-      & main svg{display:none}
-      & .block p,& .primary{color:#303f50}
-      & .primary::before{background:#cbd2d7;box-shadow:none}
-      & .primary:hover::before{background:#bdc8d1}
-      & button:not(.primary,.photo):hover{background:#cbd2d7;color:#303f50}
-      & nav [aria-current=true]{background:#506174;color:#faf6ee}
-    }
+    body:has(#gallery:not([hidden])){color:#394755;background:#eeeae2}
+    main:has(#gallery:not([hidden])){background:#eeeae2}
+    main:has(#gallery:not([hidden])) svg{display:none}
+    .block p{color:#394755}
+    nav [aria-current=true]{background:#506174;color:#faf6ee}
+    nav button:hover:enabled{background:#cbd2d7;color:#303f50}
     .painting.bank{background-position:right center;filter:url(#fjord) saturate(.45);opacity:.69}
-    .painting.pass{filter:url(#sky)}
+    .painting.pass{filter:url(#sky) saturate(.65);opacity:.8}
     .painting{
+      position:absolute;pointer-events:none;
       width:min(100%,43dvh);aspect-ratio:1;left:50%;top:50%;translate:-50% -50%;
       background:url(/sue-ink.png) left center / 200% auto no-repeat;
     }
-    .primary{position:relative}
-    .primary,.primary:hover:enabled{isolation:isolate;background:transparent;color:#273123;font-weight:600;font-size:17px}
-    .primary::before{
-      content:"";position:absolute;inset:10% 1%;z-index:-1;
-      border-radius:48% 36% 54% 32% / 49% 62% 44% 51%;
-      background:linear-gradient(176deg,#bcc98988,#a5b484bb 58%,#b5bc7b55);
-      box-shadow:inset 0 -7px 5px #80975b24,4px 3px 0 #b5c19255;
-      filter:url(#brush);transform:rotate(-3deg);
-    }
-    .primary:hover::before{background-color:#bbcb95}
-    .open span{margin-left:7px;font-size:20px}
+    .primary{display:inline-grid;place-items:center;min-width:164px;min-height:48px;background:#425469;color:#fffdf7;font-weight:600;line-height:1.2;transition:background-color .2s}
+    .primary:hover:enabled{background:#304155;color:#fffdf7}
+    .primary:active:enabled{background:#253449}
     .open{position:absolute;bottom:0;left:50%;transform:translate(-50%,50%);white-space:nowrap}
     .scroll-hint{text-align:center;margin:42px 0 6px;font-size:14px;line-height:20px}
     .reading .scroll-hint{display:none}
@@ -242,7 +220,7 @@ const sections = [
     .reading h2 span{display:none}
     .block{margin:64px 0;display:grid;grid-template-columns:38% 1fr;gap:12px}
     h3{margin:0;font-size:24px;font-weight:500}
-    .block p{margin:0;color:#606354;line-height:1.75}
+    .block p{margin:0;line-height:1.75}
     @media(prefers-reduced-motion:no-preference){
       .reading .story,#cover{animation:enter .42s ease-out}
       #gallery:not(.reading) article:not([hidden]) h2{animation:chapter .45s ease-out}
@@ -258,14 +236,11 @@ const sections = [
     @media(max-width:720px){
       #cover:not([hidden]){grid-template-columns:1fr;gap:26px;width:min(82vw,410px)}
       .portrait{width:min(40vw,22dvh)}
-      #cover::before{width:48vw}
       .block{grid-template-columns:1fr;margin:42px 0}
       header{padding:8px;font-size:12px}
       .reading{margin:0 auto}
       .primary{padding:14px 18px}
     }
-    #cover::before{display:none}
-    .portrait{filter:grayscale(1);mask-image:radial-gradient(ellipse,#000 32%,transparent 71%)}
     #start,#start:hover{background:none;border-radius:0;padding:12px 0;border-bottom:1px solid;font-weight:600}
     #start:hover{border-bottom-color:transparent}
     nav [aria-current=true]{text-decoration:underline 2px;text-underline-offset:4px}
