@@ -1,0 +1,280 @@
+---
+const projects = [
+  ["Flight booking","Mobile UX","pass","Illustrated boarding pass"],
+  ["Banking app","Designing for trust · Scandinavian mobile banking","bank","A phone with a confirmation checkmark and a blue bank card"]
+];
+const sections = [
+  ["Overview","Introduce the project, who it was for and your role."],
+  ["The challenge","Describe what someone was trying to do and where they got stuck."],
+  ["Research","Explain how you explored the problem. Add one observation that changed your thinking."],
+  ["Design decisions","Walk through the options you explored and why you chose this direction."],
+  ["Before and after","Compare the original experience with the revised flow."],
+  ["Outcome","Add feedback, evidence of impact and what you would test next."]
+];
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Sue — UX/UI Designer in Stockholm</title>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="sky" color-interpolation-filters="sRGB">
+        <feColorMatrix values="0 1 0 0 0  .45 .55 0 0 0  .8 -.8 1 0 0  0 0 0 1 0"/>
+      </filter>
+      <filter id="fjord" color-interpolation-filters="sRGB">
+        <feColorMatrix values="0 0 1 0 0  .32 0 .68 0 0  .78 .22 0 0 0  0 0 0 1 0"/>
+      </filter>
+      <filter id="brush" x="-20%" y="-50%" width="140%" height="200%">
+        <feTurbulence type="fractalNoise" baseFrequency=".044 .33" numOctaves="3" seed="12" result="grain"/>
+        <feDisplacementMap in="SourceGraphic" in2="grain" scale="10" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
+  <header><button id="home">Sue.</button> UX design / Stockholm <button id="work">Projects</button></header>
+  <main>
+    <svg viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
+      {Array.from({length:22},(_,i)=><path d={`M-20 240 C300 ${240-i*14} 390 ${30+i*18} 650 230 S1000 ${400-i*21} 1220 135`}/>)}
+    </svg>
+    <section id="cover">
+      <img class="portrait" src="/sue-portrait.webp" alt="Sue’s black and white portrait"/>
+      <div>
+      <small>Sue · Stockholm</small>
+      <h1>UX/UI Designer</h1>
+      <p>I look beyond what users say is wrong to understand where the experience breaks down.</p>
+      <button id="start">View projects ↗</button>
+      </div>
+    </section>
+    <section id="gallery" hidden>
+
+      <div id="slides" aria-live="polite">
+        {projects.map(([name,type,art,alt],i)=>
+          <article hidden style={'--col:'+i*50+'%'}>
+            <div class="page">
+              <h2><span>{i+1}.</span>{name}</h2>
+              <button class="photo" aria-label={'Open '+name}>
+                <span class={`painting ${art}`} role="img" aria-label={alt}></span>
+              </button>
+              <button class="primary open">Read project <span aria-hidden="true">↗</span></button>
+            </div>
+            <div class="story">
+              <small>{type}</small>
+              {sections.map(([heading,prompt])=><div class="block"><h3>{heading}</h3><p>{prompt}</p></div>)}
+              <button class="back">← All projects</button>
+              <button class="primary more">Next project →</button>
+            </div>
+          </article>
+        )}
+      </div>
+      <p class="scroll-hint">Scroll or swipe to switch projects</p>
+      <nav aria-label="Select project">
+        <button id="prev" aria-label="Previous project">←</button>
+        {projects.map(([name],i)=><button data-index={i} aria-label={name}>{i+1}</button>)}
+        <button id="next" aria-label="Next project">→</button>
+      </nav>
+    </section>
+  </main>
+  <script>
+    const get=(id:string)=>document.getElementById(id)!;
+    const cards=[...document.querySelectorAll('article')];
+    const tabs=[...document.querySelectorAll<HTMLButtonElement>('[data-index]')];
+    let current=0;
+    function render(){
+      const [,number,mode]=location.hash.split('/');
+      current=tabs.findIndex(tab=>tab.dataset.index===number);
+      const home=current<0;
+      if(home) current=0;
+      get('cover').hidden=!home;
+      get('gallery').hidden=home;
+      get('gallery').classList.toggle('reading',mode==='read');
+      cards.forEach((card,i)=>{
+        card.hidden=i!==current;
+        tabs[i].setAttribute('aria-current',String(i===current));
+        card.querySelector('button')!.disabled=mode==='read';
+      });
+      window.scrollTo(0,0);
+      if(!home){
+        const title=cards[current].querySelector('h2')!;
+        title.tabIndex=-1;
+        title.focus({preventScroll:true});
+      }
+    }
+    function go(i:number,read=false){
+      get('gallery').style.setProperty('--slide',i<current?'-1':'1');
+      location.hash='projects/'+((i+cards.length)%cards.length)+(read?'/read':'');
+    }
+    get('home').onclick=()=>location.hash='';
+    get('start').onclick=()=>go(0);
+    get('work').onclick=()=>go(current);
+    get('prev').onclick=()=>go(current-1);
+    get('next').onclick=()=>go(current+1);
+    tabs.forEach((tab,i)=>tab.onclick=()=>go(i));
+    cards.forEach((card,i)=>{
+      const photo=card.querySelector('button')!;
+      let start=0,swiped=false;
+      photo.onpointerdown=e=>{
+        start=e.clientX;
+        swiped=false;
+        photo.setPointerCapture(e.pointerId);
+      };
+      photo.onpointerup=e=>{
+        const dx=e.clientX-start;
+        if(Math.abs(dx)>40){
+          swiped=true;
+          go(i-Math.sign(dx));
+        }
+      };
+      photo.onclick=e=>{if(!swiped||!e.detail)go(i,true)};
+      card.querySelector<HTMLButtonElement>('.open')!.onclick=()=>go(i,true);
+      card.querySelector<HTMLButtonElement>('.back')!.onclick=()=>go(i);
+      card.querySelector<HTMLButtonElement>('.more')!.onclick=()=>go(i+1);
+    });
+    window.onhashchange=render;
+    let distance=0, lastWheel=-Infinity, switched=false;
+    window.addEventListener('wheel',e=>{
+      const gallery=get('gallery');
+      if(gallery.hidden || gallery.classList.contains('reading') || e.ctrlKey || e.metaKey)return;
+      const horizontal=Math.abs(e.deltaX)>Math.abs(e.deltaY);
+      if(!horizontal){
+        const remaining=document.documentElement.scrollHeight-innerHeight-scrollY;
+        if((e.deltaY>0 && remaining>8)||(e.deltaY<0 && scrollY>8))return;
+      }
+      e.preventDefault();
+      if(e.timeStamp-lastWheel>200){
+        distance=0;
+        switched=false;
+      }
+      lastWheel=e.timeStamp;
+      if(switched)return;
+      const unit=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1;
+      distance+=(horizontal?e.deltaX:e.deltaY)*unit;
+      if(Math.abs(distance)>=20){
+        switched=true;
+        go(current+Math.sign(distance));
+      }
+    },{passive:false});
+    window.onkeydown=e=>{
+      if(get('gallery').hidden)return;
+      if(e.key==='ArrowRight')go(current+1);
+      if(e.key==='ArrowLeft')go(current-1);
+      if(e.key==='Escape')go(current);
+    };
+    render();
+  </script>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#e9eae3;color:#41482e;font:16px Arial,sans-serif}
+    header,nav{display:flex;align-items:center;justify-content:space-between;font-size:14px}
+    header{padding:10px 5vw}
+    #home{font-size:30px;font-weight:bold;letter-spacing:-2px}
+    main{position:relative;display:grid;place-items:center;isolation:isolate;padding:16px;min-height:calc(100dvh - 82px)}
+    svg{width:100%;height:62%;position:absolute;z-index:-1;fill:none;stroke:#535b3d;opacity:.34;pointer-events:none}
+    body{background:#f4f3ec;color:#424733;font-family:"Avenir Next",Avenir,"Helvetica Neue",Arial,sans-serif}
+    #cover:not([hidden]){display:grid;grid-template-columns:34% 1fr;gap:8%;align-items:center;width:min(890px,86vw)}
+    .portrait{width:100%;aspect-ratio:311/409;object-fit:cover;mix-blend-mode:multiply}
+    #cover p{margin:0 0 30px;max-width:390px;font-size:clamp(17px,1.6vw,22px);line-height:1.45}
+    h1,h2{letter-spacing:-.07em;font-weight:500;line-height:1;margin:18px 0 24px;outline:none}
+    h1{font-size:clamp(36px,6.6vw,78px)}
+    small{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+    button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:12px;border-radius:40px}
+    .primary,[aria-current=true]{background:#41482e;color:white;padding:15px 26px}
+    button:hover:enabled{background:#dedfd2;color:#292d24}
+    main{background:#f4f3ec}
+    main svg{height:27%;bottom:3%;opacity:.19}
+    main:has(.reading:not([hidden])) svg{display:none}
+    #gallery{width:100%;min-width:0}
+    main:has(#gallery:not([hidden],.reading)){overflow:clip;padding-block:0;min-height:calc(100dvh - 82px)}
+    #gallery:not(.reading) .page{min-height:300px;height:min(60dvh,calc(100dvh - 190px))}
+    .page{position:relative;margin:auto;width:min(56vw,40dvh,370px);height:60dvh;min-height:360px;isolation:isolate}
+    .page::before,.painting,#cover::before{content:"";position:absolute;background:url(/sue-watercolor.png) var(--col,0%) 100% / 300% 200%;mix-blend-mode:multiply;pointer-events:none}
+    .page::before{inset:0;opacity:.38;background-color:#eeece1;background-repeat:no-repeat;background-size:300% 200%;background-position:var(--col) 100%;background-blend-mode:multiply}
+    #cover::before{width:min(33vw,440px);aspect-ratio:1;right:0;bottom:0;opacity:.45;z-index:-1}
+    h2{position:absolute;top:3%;left:-12%;margin:0;font:inherit;font-weight:600;letter-spacing:.22em;text-transform:uppercase;white-space:nowrap;pointer-events:none}
+    h2 span{display:block;font-size:clamp(58px,10dvh,110px);font-weight:400;line-height:1;letter-spacing:-.08em;margin-bottom:12px}
+    .photo{position:absolute;inset:28% -24% 4%;width:148%;padding:0;touch-action:pan-y;mix-blend-mode:multiply}
+    .photo:hover:enabled{background:none}
+    .page{isolation:auto}
+    .page::before{mask-image:radial-gradient(ellipse,#000 28%,transparent 71%);background-color:transparent}
+    .reading .page::before{display:none}
+    #cover::before{mask-image:radial-gradient(ellipse,#000 40%,transparent 71%)}
+    .page:has(.bank)::before{display:none}
+    body:has(#gallery:not([hidden]) article:not([hidden]) .bank){
+      color:#394755;
+      & main,&{background:#eeeae2}
+      & main svg{display:none}
+      & .block p,& .primary{color:#303f50}
+      & .primary::before{background:#cbd2d7;box-shadow:none}
+      & .primary:hover::before{background:#bdc8d1}
+      & button:not(.primary,.photo):hover{background:#cbd2d7;color:#303f50}
+      & nav [aria-current=true]{background:#506174;color:#faf6ee}
+    }
+    .painting.bank{background-position:right center;filter:url(#fjord) saturate(.45);opacity:.69}
+    .painting.pass{filter:url(#sky)}
+    .painting{
+      width:min(100%,43dvh);aspect-ratio:1;left:50%;top:50%;translate:-50% -50%;
+      background:url(/sue-ink.png) left center / 200% auto no-repeat;
+    }
+    .primary{position:relative}
+    .primary,.primary:hover:enabled{isolation:isolate;background:transparent;color:#273123;font-weight:600;font-size:17px}
+    .primary::before{
+      content:"";position:absolute;inset:10% 1%;z-index:-1;
+      border-radius:48% 36% 54% 32% / 49% 62% 44% 51%;
+      background:linear-gradient(176deg,#bcc98988,#a5b484bb 58%,#b5bc7b55);
+      box-shadow:inset 0 -7px 5px #80975b24,4px 3px 0 #b5c19255;
+      filter:url(#brush);transform:rotate(-3deg);
+    }
+    .primary:hover::before{background-color:#bbcb95}
+    .open span{margin-left:7px;font-size:20px}
+    .open{position:absolute;bottom:0;left:50%;transform:translate(-50%,50%);white-space:nowrap}
+    .scroll-hint{text-align:center;margin:42px 0 6px;font-size:14px;line-height:20px}
+    .reading .scroll-hint{display:none}
+    nav{margin:0 auto;max-width:320px}
+    nav button{width:44px;height:44px;padding:0;border-radius:50%;font-size:16px}
+    nav button:first-child,nav button:last-child{font-size:22px}
+    .story,.reading nav,.reading .photo,.reading .open{display:none}
+    .reading{max-width:740px;margin:6vh auto}
+    .reading .story{display:block}
+    .reading .page{background:none;width:auto;height:auto;min-height:0}
+    .reading h2{position:static;font-size:clamp(38px,7vw,86px);font-weight:500;letter-spacing:-.05em;text-transform:none;white-space:normal;margin-bottom:20px}
+    .reading h2 span{display:none}
+    .block{margin:64px 0;display:grid;grid-template-columns:38% 1fr;gap:12px}
+    h3{margin:0;font-size:24px;font-weight:500}
+    .block p{margin:0;color:#606354;line-height:1.75}
+    @media(prefers-reduced-motion:no-preference){
+      .reading .story,#cover{animation:enter .42s ease-out}
+      #gallery:not(.reading) article:not([hidden]) h2{animation:chapter .45s ease-out}
+      #gallery:not(.reading) article:not([hidden]) .photo{animation:chapter .62s cubic-bezier(.2,.8,.25,1.12)}
+      @keyframes chapter{
+        from{opacity:0;transform:translateX(calc(var(--slide,1) * min(14vw,130px))) rotate(calc(var(--slide,1) * 5deg))}
+        to{opacity:1;transform:none}
+      }
+      .painting{transition:transform .35s}
+      .photo:hover .painting{transform:translateY(-7px) rotate(3deg)}
+    }
+    @keyframes enter{from{opacity:0;transform:translateX(20px)}}
+    @media(max-width:720px){
+      #cover:not([hidden]){grid-template-columns:1fr;gap:26px;width:min(82vw,410px)}
+      .portrait{width:min(40vw,22dvh)}
+      #cover::before{width:48vw}
+      .block{grid-template-columns:1fr;margin:42px 0}
+      header{padding:8px;font-size:12px}
+      .reading{margin:0 auto}
+      .primary{padding:14px 18px}
+    }
+    #cover::before{display:none}
+    .portrait{filter:grayscale(1);mask-image:radial-gradient(ellipse,#000 32%,transparent 71%)}
+    #start,#start:hover{background:none;border-radius:0;padding:12px 0;border-bottom:1px solid;font-weight:600}
+    #start:hover{border-bottom-color:transparent}
+    nav [aria-current=true]{text-decoration:underline 2px;text-underline-offset:4px}
+    button:focus-visible{outline:3px solid #111;outline-offset:3px;box-shadow:0 0 0 6px white}
+    @media(max-width:720px){
+      #cover:not([hidden]){text-align:center;gap:14px}
+      .portrait{margin:auto}
+      #cover p{margin:0 auto 12px}
+    }
+  </style>
+</body>
+</html>
