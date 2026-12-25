@@ -20,235 +20,155 @@ const sections = [
   <title>Sue — UX/UI Designer in Stockholm</title>
 </head>
 <body>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <defs>
-      <filter id="sky" color-interpolation-filters="sRGB">
-        <feColorMatrix values="0 1 0 0 0  .45 .55 0 0 0  .8 -.8 1 0 0  0 0 0 1 0"/>
-      </filter>
-      <filter id="fjord" color-interpolation-filters="sRGB">
-        <feColorMatrix values="0 0 1 0 0  .32 0 .68 0 0  .78 .22 0 0 0  0 0 0 1 0"/>
-      </filter>
-    </defs>
-  </svg>
-  <header><button id="home">Sue.</button> UX design / Stockholm <button id="work">Projects</button></header>
+  <header>
+    <a href="#cover" aria-label="Sue, home">
+      <svg viewBox="0 0 110 58" width="93" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M53 7C61 -1 17 17 17 24C17 29 54 20 48 30Q44 37 6 54L11 49M47 32Q53 28 59 22C49 38 59 34 71 20C61 37 74 31 80 27C99 13 77 19 77 28Q79 35 96 23M102 27l1 -1"/>
+      </svg>
+    </a>
+    <a href="#projects/0">Projects</a>
+  </header>
   <main>
-    <svg viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
-      {Array.from({length:22},(_,i)=><path d={`M-20 240 C300 ${240-i*14} 390 ${30+i*18} 650 230 S1000 ${400-i*21} 1220 135`}/>)}
-    </svg>
     <section id="cover">
-      <img class="portrait" src="/sue-portrait.webp" alt="Sue’s black and white portrait"/>
+      <div><h1>UX/UI<br/>Designer</h1><small>Stockholm</small></div>
       <div>
-      <small>Sue · Stockholm</small>
-      <h1>UX/UI Designer</h1>
-      <p>I look beyond what users say is wrong to understand where the experience breaks down.</p>
-      <button id="start">View projects ↗</button>
+        <p>I look beyond what users say is wrong to understand where the experience breaks down.</p>
+        <a class="action" href="#projects/0">View projects</a>
       </div>
     </section>
-    <section id="gallery" hidden>
-
-      <div id="slides" aria-live="polite">
-        {projects.map(([name,type,art,alt],i)=>
-          <article hidden>
-            <div class="page">
-              <h2><span>{i+1}.</span>{name}</h2>
-              <button class="photo" aria-label={'Open '+name}>
-                <span class={`painting ${art}`} role="img" aria-label={alt}></span>
-              </button>
-              <button class="primary open">Read project</button>
-            </div>
-            <div class="story">
-              <small>{type}</small>
-              {sections.map(([heading,prompt])=><div class="block"><h3>{heading}</h3><p>{prompt}</p></div>)}
-              <button class="back">← All projects</button>
-              <button class="primary more">Next project →</button>
-            </div>
-          </article>
-        )}
-      </div>
-      <p class="scroll-hint">Scroll or swipe to switch projects</p>
-      <nav aria-label="Select project">
-        <button id="prev" aria-label="Previous project">←</button>
-        {projects.map(([name],i)=><button data-index={i} aria-label={name}>{i+1}</button>)}
-        <button id="next" aria-label="Next project">→</button>
-      </nav>
-    </section>
+    {projects.map(([name,type,art,alt],i)=>
+      <section id={'projects/'+i} class="chapter">
+        <div>
+          <h2>{name.split(' ')[0]}<br/>{name.split(' ')[1]}</h2>
+          <small>Project 0{i+1} / 02</small>
+        </div>
+        <a class="photo" href={'#projects/'+i+'/read'} aria-label={'Open '+name}>
+          <span class={`painting ${art}`} role="img" aria-label={alt}></span>
+        </a>
+        <div class="foot">
+          <a class="action" href={'#projects/'+i+'/read'}>Read project</a>
+          <a href={'#projects/'+(1-i)}>{i===0?'Next':'Previous'} project</a>
+        </div>
+      </section>
+    )}
+    {projects.map(([name,type],i)=>
+      <article id={'projects/'+i+'/read'} hidden>
+        <a href={'#projects/'+i}>← Projects</a>
+        <h2>{name}</h2><small>{type}</small>
+        {sections.map(([heading,prompt])=><div class="block"><h3>{heading}</h3><p>{prompt}</p></div>)}
+        <div class="foot">
+          <a class="action" href={'#projects/'+i}>All projects</a>
+          <a href={'#projects/'+(1-i)}>Next project</a>
+        </div>
+      </article>
+    )}
   </main>
   <script>
-    const get=(id:string)=>document.getElementById(id)!;
-    const cards=[...document.querySelectorAll('article')];
-    const tabs=[...document.querySelectorAll<HTMLButtonElement>('[data-index]')];
-    let current=0;
-    function render(){
-      const [,number,mode]=location.hash.split('/');
-      current=tabs.findIndex(tab=>tab.dataset.index===number);
-      const home=current<0;
-      if(home) current=0;
-      get('cover').hidden=!home;
-      get('gallery').hidden=home;
-      get('gallery').classList.toggle('reading',mode==='read');
-      cards.forEach((card,i)=>{
-        card.hidden=i!==current;
-        tabs[i].setAttribute('aria-current',String(i===current));
-        card.querySelector('button')!.disabled=mode==='read';
-      });
-      window.scrollTo(0,0);
-      if(!home){
-        const title=cards[current].querySelector('h2')!;
-        title.tabIndex=-1;
-        title.focus({preventScroll:true});
-      }
+    const panels=[...document.querySelectorAll('section')];
+    const stories=[...document.querySelectorAll('article')];
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    function route(initial=false){
+      const target=document.getElementById(location.hash.slice(1)) || panels[0];
+      const reading=stories.includes(target);
+      document.documentElement.classList.toggle('reading',reading);
+      stories.forEach(s=>s.hidden=s!==target);
+      panels.forEach(s=>s.hidden=reading);
+      target.tabIndex=-1;
+      target.focus({preventScroll:true});
+      target.scrollIntoView({behavior:initial||reading||reduced.matches?'instant':'smooth'});
     }
-    function go(i:number,read=false){
-      get('gallery').style.setProperty('--slide',i<current?'-1':'1');
-      location.hash='projects/'+((i+cards.length)%cards.length)+(read?'/read':'');
+    function nearest(){
+      return panels.reduce((a,b)=>Math.abs(a.getBoundingClientRect().top)<Math.abs(b.getBoundingClientRect().top)?a:b);
     }
-    get('home').onclick=()=>location.hash='';
-    get('start').onclick=()=>go(0);
-    get('work').onclick=()=>go(current);
-    get('prev').onclick=()=>go(current-1);
-    get('next').onclick=()=>go(current+1);
-    tabs.forEach((tab,i)=>tab.onclick=()=>go(i));
-    cards.forEach((card,i)=>{
-      const photo=card.querySelector('button')!;
-      let start=0,swiped=false;
-      photo.onpointerdown=e=>{
-        start=e.clientX;
-        swiped=false;
-        photo.setPointerCapture(e.pointerId);
-      };
-      photo.onpointerup=e=>{
-        const dx=e.clientX-start;
-        if(Math.abs(dx)>40){
-          swiped=true;
-          go(i-Math.sign(dx));
-        }
-      };
-      photo.onclick=e=>{if(!swiped||!e.detail)go(i,true)};
-      card.querySelector<HTMLButtonElement>('.open')!.onclick=()=>go(i,true);
-      card.querySelector<HTMLButtonElement>('.back')!.onclick=()=>go(i);
-      card.querySelector<HTMLButtonElement>('.more')!.onclick=()=>go(i+1);
+    function move(step:number){
+      const target=panels[panels.indexOf(nearest())+step];
+      if(target)location.hash=target.id;
+    }
+    window.addEventListener('scrollend',()=>{
+      if(panels[0].hidden)return;
+      const panel=nearest();
+      if(location.hash!=='#'+panel.id)history.replaceState(null,'','#'+panel.id);
     });
-    window.onhashchange=render;
-    let distance=0, lastWheel=-Infinity, switched=false;
-    window.addEventListener('wheel',e=>{
-      const gallery=get('gallery');
-      if(gallery.hidden || gallery.classList.contains('reading') || e.ctrlKey || e.metaKey)return;
-      const horizontal=Math.abs(e.deltaX)>Math.abs(e.deltaY);
-      if(!horizontal){
-        const remaining=document.documentElement.scrollHeight-innerHeight-scrollY;
-        if((e.deltaY>0 && remaining>8)||(e.deltaY<0 && scrollY>8))return;
-      }
-      e.preventDefault();
-      if(e.timeStamp-lastWheel>200){
-        distance=0;
-        switched=false;
-      }
-      lastWheel=e.timeStamp;
-      if(switched)return;
-      const unit=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1;
-      distance+=(horizontal?e.deltaX:e.deltaY)*unit;
-      if(Math.abs(distance)>=20){
-        switched=true;
-        go(current+Math.sign(distance));
-      }
-    },{passive:false});
+    document.querySelectorAll('a[href^="#"]').forEach(link=>{
+      link.addEventListener('click',e=>{
+        if(!(e instanceof MouseEvent)||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+        e.preventDefault();
+        history.pushState(null,'',link.getAttribute('href')!);
+        route();
+      });
+    });
+    window.onhashchange=()=>route();
     window.onkeydown=e=>{
-      if(get('gallery').hidden)return;
-      if(e.key==='ArrowRight')go(current+1);
-      if(e.key==='ArrowLeft')go(current-1);
-      if(e.key==='Escape')go(current);
+      if(e.altKey||e.ctrlKey||e.metaKey)return;
+      if(panels[0].hidden){
+        if(e.key==='Escape')location.hash=location.hash.replace('/read','');
+        return;
+      }
+      if(e.key==='ArrowRight')move(1);
+      if(e.key==='ArrowLeft')move(-1);
     };
-    render();
+    panels.slice(1).forEach(panel=>{
+      let x=0,y=0;
+      panel.addEventListener('touchstart',e=>{
+        x=e.touches[0].clientX;y=e.touches[0].clientY;
+      });
+      panel.addEventListener('touchend',e=>{
+        const dx=x-e.changedTouches[0].clientX;
+        if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(y-e.changedTouches[0].clientY))move(Math.sign(dx));
+      });
+    });
+    route(true);
   </script>
   <style>
     *{box-sizing:border-box}
-    body{margin:0;background:#e9eae3;color:#41482e;font:16px Arial,sans-serif}
-    header,nav{display:flex;align-items:center;justify-content:space-between;font-size:14px}
-    header{padding:10px 5vw}
-    #home{font-size:30px;font-weight:bold;letter-spacing:-2px}
-    main{position:relative;display:grid;place-items:center;isolation:isolate;padding:16px;min-height:calc(100dvh - 82px)}
-    svg{width:100%;height:62%;position:absolute;z-index:-1;fill:none;stroke:#535b3d;opacity:.34;pointer-events:none}
-    body{background:#f4f3ec;color:#424733;font-family:"Avenir Next",Avenir,"Helvetica Neue",Arial,sans-serif}
-    #cover:not([hidden]){display:grid;grid-template-columns:34% 1fr;gap:8%;align-items:center;width:min(890px,86vw)}
-    .portrait{width:100%;height:auto;mix-blend-mode:multiply;filter:brightness(1.7);mask-image:radial-gradient(ellipse 50% 50% at center,#000 58%,transparent 100%)}
-    #cover p{margin:0 0 30px;max-width:390px;font-size:clamp(17px,1.6vw,22px);line-height:1.45}
-    h1,h2{letter-spacing:-.07em;font-weight:500;line-height:1;margin:18px 0 24px;outline:none}
-    h1{font-size:clamp(36px,6.6vw,78px)}
-    small{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
-    button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:12px;border-radius:40px}
-    .primary,[aria-current=true]{background:#41482e;color:white;padding:15px 26px}
-    button:hover:enabled{background:#dedfd2;color:#292d24}
-    main{background:#f4f3ec}
-    main svg{height:27%;bottom:3%;opacity:.19}
-    main:has(.reading:not([hidden])) svg{display:none}
-    #gallery{width:100%;min-width:0}
-    main:has(#gallery:not([hidden],.reading)){overflow:clip;padding-block:0;min-height:calc(100dvh - 82px)}
-    #gallery:not(.reading) .page{min-height:300px;height:min(60dvh,calc(100dvh - 190px))}
-    .page{position:relative;margin:auto;width:min(56vw,40dvh,370px);height:60dvh;min-height:360px;isolation:isolate}
-    h2{position:absolute;top:3%;left:-12%;margin:0;font:inherit;font-weight:600;letter-spacing:.22em;text-transform:uppercase;white-space:nowrap;pointer-events:none}
-    h2 span{display:block;font-size:clamp(58px,10dvh,110px);font-weight:400;line-height:1;letter-spacing:-.08em;margin-bottom:12px}
-    .photo{position:absolute;inset:28% -24% 4%;width:148%;padding:0;touch-action:pan-y;mix-blend-mode:multiply}
-    .photo:hover:enabled{background:none}
-    .page{isolation:auto}
-    body:has(#gallery:not([hidden])){color:#394755;background:#eeeae2}
-    main:has(#gallery:not([hidden])){background:#eeeae2}
-    main:has(#gallery:not([hidden])) svg{display:none}
-    .block p{color:#394755}
-    nav [aria-current=true]{background:#506174;color:#faf6ee}
-    nav button:hover:enabled{background:#cbd2d7;color:#303f50}
-    .painting.bank{background-position:right center;filter:url(#fjord) saturate(.45);opacity:.69}
-    .painting.pass{filter:url(#sky) saturate(.65);opacity:.8}
-    .painting{
-      position:absolute;pointer-events:none;
-      width:min(100%,43dvh);aspect-ratio:1;left:50%;top:50%;translate:-50% -50%;
-      background:url(/sue-ink.png) left center / 200% auto no-repeat;
+    html{--edge:clamp(24px,8vw,150px);background:#101010;color:#fff4e3}
+    html:not(.reading){scroll-snap-type:y mandatory}
+    body{margin:0;font:clamp(16px,1.45vw,22px)/1.35 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.025em}
+    a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:none;transition:color .2s}
+    a:hover{color:#c3d6e5}
+    a:focus-visible{outline:2px solid currentColor;outline-offset:5px}
+    header{position:fixed;inset:0 0 auto;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:2.5svh var(--edge);background:linear-gradient(#10101080,transparent);font-size:clamp(16px,1.4vw,20px)}
+    header svg{width:clamp(72px,8vw,110px)}
+    section,article{outline:none;padding:clamp(100px,14svh,180px) var(--edge) 6svh}
+    section{scroll-snap-align:start;scroll-snap-stop:always;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;position:relative;isolation:isolate;overflow:clip;gap:24px}
+    [hidden]{display:none}
+    #cover{background:linear-gradient(180deg,#383838,#474747 40%,#050505 85%)}
+    #cover::before{content:"";position:absolute;inset:0;z-index:-1;background:url(/sue-cover.png) right center/auto 115% no-repeat;mask-image:linear-gradient(to left,black 35svh,transparent 71svh)}
+    h1,h2,h3,p{margin:0}
+    h1,h2{font-size:min(11vw,17svh);font-weight:600;letter-spacing:-.078em;line-height:.88;margin-left:-.055em}
+    small{display:block;font:clamp(15px,1.7vw,26px)/1.4 "Courier New",monospace;letter-spacing:.025em;margin-top:1.2em}
+    p{max-width:31ch;text-wrap:pretty}
+    #cover p{margin-bottom:2.6svh}
+    .action{font-size:1.2em;font-weight:600;letter-spacing:-.04em;text-decoration:underline;text-underline-offset:.32em;text-decoration-thickness:.075em}
+    .chapter{background:radial-gradient(ellipse at 70% 40%,#393d40,transparent 64%),#151617}
+    .photo{position:absolute;right:5vw;top:50%;translate:0 -50%;width:min(43vw,74svh);aspect-ratio:1;mix-blend-mode:screen;touch-action:pan-y pinch-zoom}
+    .painting{width:100%;height:100%;background:url(/sue-ink.png) left center/200% auto no-repeat;filter:invert(1) saturate(.34) brightness(1.25);mask-image:radial-gradient(ellipse,#000 66%,transparent 73%)}
+    .bank{background-position:right center}
+    .foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    article{max-width:1280px;margin:auto}
+    article h2{margin-top:5svh;font-size:min(10vw,112px)}
+    article small{font-size:1rem;margin-bottom:10svh}
+    .block{display:grid;grid-template-columns:40% 1fr;gap:1em;padding:6svh 0;border-top:1px solid #fff3}
+    h3{font-size:1.5em;letter-spacing:-.05em}
+    .block p{max-width:52ch;color:#dbd6cd;line-height:1.6}
+    article .foot{margin-top:6svh}
+    @media(max-aspect-ratio:1/1){
+      #cover::before{background-size:101% auto;background-position:left 90%;mask-image:linear-gradient(transparent,black 30%,black 72%,transparent 96%)}
+      #cover{background:linear-gradient(#343434,#474747 40%,#050505 80%)}
+      h1,h2{font-size:min(20vw,12svh)}
+      .photo{position:static;translate:none;width:min(78vw,39svh);align-self:center}
+      .block{grid-template-columns:1fr}
+      .foot{font-size:.94rem}
+      .chapter{gap:10px}
+      #cover p{max-width:25ch}
     }
-    .primary{display:inline-grid;place-items:center;min-width:164px;min-height:48px;background:#425469;color:#fffdf7;font-weight:600;line-height:1.2;transition:background-color .2s}
-    .primary:hover:enabled{background:#304155;color:#fffdf7}
-    .primary:active:enabled{background:#253449}
-    .open{position:absolute;bottom:0;left:50%;transform:translate(-50%,50%);white-space:nowrap}
-    .scroll-hint{text-align:center;margin:42px 0 6px;font-size:14px;line-height:20px}
-    .reading .scroll-hint{display:none}
-    nav{margin:0 auto;max-width:320px}
-    nav button{width:44px;height:44px;padding:0;border-radius:50%;font-size:16px}
-    nav button:first-child,nav button:last-child{font-size:22px}
-    .story,.reading nav,.reading .photo,.reading .open{display:none}
-    .reading{max-width:740px;margin:6vh auto}
-    .reading .story{display:block}
-    .reading .page{background:none;width:auto;height:auto;min-height:0}
-    .reading h2{position:static;font-size:clamp(38px,7vw,86px);font-weight:500;letter-spacing:-.05em;text-transform:none;white-space:normal;margin-bottom:20px}
-    .reading h2 span{display:none}
-    .block{margin:64px 0;display:grid;grid-template-columns:38% 1fr;gap:12px}
-    h3{margin:0;font-size:24px;font-weight:500}
-    .block p{margin:0;line-height:1.75}
     @media(prefers-reduced-motion:no-preference){
-      .reading .story,#cover{animation:enter .42s ease-out}
-      #gallery:not(.reading) article:not([hidden]) h2{animation:chapter .45s ease-out}
-      #gallery:not(.reading) article:not([hidden]) .photo{animation:chapter .62s cubic-bezier(.2,.8,.25,1.12)}
-      @keyframes chapter{
-        from{opacity:0;transform:translateX(calc(var(--slide,1) * min(14vw,130px))) rotate(calc(var(--slide,1) * 5deg))}
-        to{opacity:1;transform:none}
-      }
       .painting{transition:transform .35s}
-      .photo:hover .painting{transform:translateY(-7px) rotate(3deg)}
-    }
-    @keyframes enter{from{opacity:0;transform:translateX(20px)}}
-    @media(max-width:720px){
-      #cover:not([hidden]){grid-template-columns:1fr;gap:26px;width:min(82vw,410px)}
-      .portrait{width:min(40vw,22dvh)}
-      .block{grid-template-columns:1fr;margin:42px 0}
-      header{padding:8px;font-size:12px}
-      .reading{margin:0 auto}
-      .primary{padding:14px 18px}
-    }
-    #start,#start:hover{background:none;border-radius:0;padding:12px 0;border-bottom:1px solid;font-weight:600}
-    #start:hover{border-bottom-color:transparent}
-    nav [aria-current=true]{text-decoration:underline 2px;text-underline-offset:4px}
-    button:focus-visible{outline:3px solid #111;outline-offset:3px;box-shadow:0 0 0 6px white}
-    @media(max-width:720px){
-      #cover:not([hidden]){text-align:center;gap:14px}
-      .portrait{margin:auto}
-      #cover p{margin:0 auto 12px}
+      .photo:hover .painting{transform:rotate(-3deg) scale(1.04)}
+      @supports(animation-timeline:view()){
+        .photo{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
+        @keyframes rise{from{opacity:0;transform:translateY(35px) rotate(6deg)}}
+      }
     }
   </style>
 </body>
